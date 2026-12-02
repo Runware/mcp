@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.0
+
+### Added
+
+- `list_models` gives each model's starting price, worked out from its rates, in place of the pricing summary.
+
+### Fixed
+
+- A request that timed out could be sent again and run, and be billed, twice. The server now uses version 2.1 of the TypeScript SDK, which sends a request again only when that cannot run it twice. An error after a task was accepted gives its `taskUUID` and how to read the result.
+- The tool descriptions no longer give `google:gemma@4-31b` as an example, since that model is served only on the OpenAI-compatible endpoints.
+
 ## 1.4.0
 
 ### Server instructions
