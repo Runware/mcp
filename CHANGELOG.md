@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+### Fixed
+
+- The server reports its own version to the client. It said 1.0.0.
+
 ## 1.5.0
 
 ### Added
