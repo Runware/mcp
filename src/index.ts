@@ -36,6 +36,7 @@ import { getClient, disconnectClient } from './config.js'
 import { formatResults } from './formatters.js'
 import { startingPrice } from './pricing.js'
 import { getModelSchema } from './schema-registry.js'
+import { MCP_VERSION } from './version.js'
 
 type ToolResponse = {
   content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>
@@ -616,7 +617,7 @@ const handleToolCall = async (
 // unknown keys via Zod, which breaks the `run` tool's additionalProperties:true
 // passthrough. The deprecation note itself allows Server for advanced cases.
 const server = new Server(
-  { name: 'runware', version: '1.0.0' },
+  { name: 'runware', version: MCP_VERSION },
   { capabilities: { tools: {} }, instructions: INSTRUCTIONS },
 )
 
