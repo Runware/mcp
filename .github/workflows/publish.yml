@@ -69,3 +69,48 @@ jobs:
           else
             printf '%s\n' "$notes" | gh release create "$TAG" --title "$TAG" --notes-file -
           fi
+
+  mcp-registry:
+    # After npm: the registry checks that the published package names this
+    # server (`mcpName`), so the version has to be on npm first. GitHub's OIDC
+    # token proves the repository belongs to Runware, which owns the
+    # io.github.Runware/* namespace, so no account or token is involved.
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      # Raise it on purpose: the download is checked against this tag's signature.
+      MCP_PUBLISHER_VERSION: v1.8.21
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+
+      - run: ./mcp-publisher login github-oidc
+
+      - name: Publish server.json to the MCP Registry
+        # npm can take a few minutes to serve a new version, and the registry
+        # reads the package from npm, so a first refusal is retried.
+        run: |
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            ./mcp-publisher publish && exit 0
+            echo "Attempt $attempt failed, retrying in 30s."
+            sleep 30
+          done
+          exit 1
