@@ -3,9 +3,13 @@ name: Build & Publish
 on:
   push:
     tags: ['v*']
+  # Run by hand, it only publishes main's server.json to the MCP Registry, for a
+  # version already on npm that the registry is missing.
+  workflow_dispatch:
 
 jobs:
   publish:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     # Only v* tags can use this environment, and npm's trusted publisher requires it, so a branch cannot publish.
     environment: npm
@@ -76,6 +80,11 @@ jobs:
     # token proves the repository belongs to Runware, which owns the
     # io.github.Runware/* namespace, so no account or token is involved.
     needs: publish
+    # A tag publishes after npm succeeds. A manual run skips npm and publishes
+    # main's version, which npm already serves.
+    if: >-
+      !cancelled() && (needs.publish.result == 'success'
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
