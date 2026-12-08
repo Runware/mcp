@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.2
+
+### Fixed
+
+- The server uses version 3.4 of the TypeScript SDK. Many errors from the API that showed `[unknown]` show their category now, such as `[validation]` or `[provider]`.
+- `run` no longer gives up on a task when the API has had no record of it for 30 seconds. The API took the task, which keeps running and is billed, so `run` waits for its result.
+
 ## 1.5.1
 
 ### Fixed
